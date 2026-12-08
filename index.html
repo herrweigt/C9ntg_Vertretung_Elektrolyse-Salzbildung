@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chemie 9 · Elektrolyse und Salzbildung</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#1b2a3a;--muted:#5b6b7c;--line:#d8e0ea;--accent:#0b6bcb;--accent-d:#084f96;--warn:#c2410c;--ok:#15803d;--bad:#b91c1c;--navy:#12304f}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;font-size:17px}
+header{background:var(--navy);color:#fff;padding:10px 20px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:2px 0 0;font-size:.85rem;opacity:.85}
+button,select,input,textarea{font:inherit}
+button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;cursor:pointer;min-height:42px}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent-d);font-weight:600}
+button.primary:hover:not(:disabled){background:var(--accent-d)}
+header button{background:transparent;color:#fff;border-color:#5d7fa3}
+#nav{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding:8px 14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#nav button{padding:5px 10px;min-height:36px;font-size:.92rem}
+#nav button.cur{background:var(--navy);color:#fff;border-color:var(--navy)}
+#nav button.done{border-color:var(--ok);color:var(--ok)}
+#nav button.cur.done{color:#fff}
+#nav .time{margin-left:auto;color:var(--muted);font-size:.9rem}
+main{max-width:1000px;margin:0 auto;padding:14px}
+.step{display:none}
+.step.cur{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 14px}
+h2{margin:0 0 8px;font-size:1.4rem;color:var(--navy)}
+h3{margin:14px 0 6px;font-size:1.1rem;color:var(--navy)}
+.lead{font-size:1.05rem}
+.goal{background:#eef5fd;border-left:5px solid var(--accent);border-radius:8px;padding:10px 14px;margin:0 0 14px}
+.goal ul{margin:4px 0 0;padding-left:20px}
+.hint{color:var(--muted);font-size:.92rem}
+.gate{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:5px 0;cursor:pointer;background:#fff}
+.opt input{margin-top:5px;transform:scale(1.25)}
+.opt.sel{border-color:var(--accent);background:#eef5fd}
+.opt.right{border-color:var(--ok);background:#ecfdf3}
+.opt.wrong{border-color:var(--bad);background:#fef2f2}
+.fb{margin-top:6px;font-size:.98rem}
+.fb.good{color:var(--ok)}
+.fb.bad{color:var(--bad)}
+.task{margin:0 0 16px;padding-bottom:6px}
+.task .q{font-weight:600;margin-bottom:4px}
+.tip{margin:6px 0;background:#fffbeb;border:1px solid #f3d98a;border-radius:8px;padding:4px 10px}
+.tip summary{cursor:pointer;font-weight:600}
+table.t{border-collapse:collapse;margin:6px 0;font-size:.97rem}
+table.t th,table.t td{border:1px solid var(--line);padding:5px 12px;text-align:center}
+table.t th{background:#eef5fd}
+.he{background:#fffdf5;border:2px solid #e6d28a;border-radius:12px;padding:12px 16px;margin:16px 0}
+.he h3.hh{margin:0 0 4px;font-size:1.05rem;color:#7a5b00}
+.he .hl2{font-size:1.2rem;font-weight:700;margin:10px 0 2px;color:var(--navy)}
+.he .hl3{font-size:1.02rem;font-weight:700;margin:8px 0 2px;color:var(--navy)}
+.he p{margin:2px 0 6px}
+.he select{font-size:.98rem;padding:3px 4px;border:2px solid #b8c4d2;border-radius:6px;background:#fff;max-width:100%}
+.he select.ok{border-color:var(--ok);background:#ecfdf3}
+.he select.no{border-color:var(--bad);background:#fef2f2}
+.he textarea,.own{width:100%;min-height:54px;border:1px solid var(--line);border-radius:8px;padding:6px;margin-top:4px}
+.copyrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+#simWrap{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+#simFrame{width:100%;height:760px;border:0;display:block}
+#simWrap.full{position:fixed;inset:0;z-index:50;border-radius:0;border:0}
+#simWrap.full #simFrame{height:calc(100vh - 52px)}
+#simBar{display:flex;gap:8px;padding:6px 8px;background:#12304f;color:#fff;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#simBar button{background:transparent;color:#fff;border-color:#5d7fa3;min-height:36px;padding:4px 12px}
+.sortgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.bin{border:2px dashed #9fb3c8;border-radius:12px;padding:8px;min-height:130px;cursor:pointer;background:#fafcff}
+.bin h4{margin:0 0 6px;text-align:center;color:var(--navy)}
+.bin.hot{border-color:var(--accent);background:#eef5fd}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{border:2px solid #9fb3c8;border-radius:20px;padding:6px 14px;background:#fff;cursor:pointer;user-select:none}
+.chip.sel{border-color:var(--accent);background:#dbeafe;font-weight:700}
+.chip.good{border-color:var(--ok);background:#ecfdf3;cursor:default}
+.chip.shake{animation:sh .35s}
+@keyframes sh{20%{transform:translateX(-6px)}60%{transform:translateX(6px)}}
+.ampel{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.ampel button{min-width:130px}
+.ampel button.sel.g{background:#dcfce7;border-color:var(--ok)}
+.ampel button.sel.y{background:#fef9c3;border-color:#ca8a04}
+.ampel button.sel.r{background:#fee2e2;border-color:var(--bad)}
+.wsvg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px}
+.wk{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0}
+.wk .ctl{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.wk .ctl b{min-width:1.5em;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(10,25,45,.55);z-index:60;display:none;align-items:center;justify-content:center;padding:14px}
+.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:14px;max-width:680px;max-height:86vh;overflow:auto;padding:16px 20px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:.95rem;margin:4px 0}
+.schema svg{width:100%;height:auto}
+.imgs{display:flex;gap:12px;flex-wrap:wrap}
+.imgs svg{max-width:100%;height:auto}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.85rem;background:#eef5fd;border:1px solid #b9d3f0}
+@media(max-width:700px){.sortgrid{grid-template-columns:1fr}#simFrame{height:640px}}
+.pse{display:grid;grid-template-columns:28px repeat(8,minmax(0,1fr));gap:4px;max-width:640px}
+.pse .ph{text-align:center;color:var(--muted);font-size:.85rem;align-self:center}
+.tile{padding:0;min-height:46px;font-weight:700;font-size:1.1rem;border-radius:8px;border:2px solid #9aa5b1}
+.tile.cM{background:#cfe0f5}.tile.cH{background:#cfeccf}.tile.cN{background:#fdeeb0}
+.tile.sg{color:#c0262d}.tile.sl{color:#1d4ed8}.tile.ss{color:#111}
+.tile.on{border-color:#dc2626;box-shadow:0 0 0 2px #dc2626}
+.sw{display:inline-block;width:16px;height:16px;border-radius:4px;border:1px solid #9aa5b1;vertical-align:-3px}
+.wk button.sel{background:#dbeafe;border-color:var(--accent);font-weight:700}
+.lk{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;border-radius:10px;padding:10px 18px;font-weight:600;margin:4px 8px 4px 0}
+.lk:hover{background:var(--accent-d)}
+.lk.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:5px 0;background:#fff;cursor:pointer}
+.ck input{margin-top:5px;transform:scale(1.3)}
+.ck.on{border-color:var(--ok);background:#ecfdf3}
+textarea.own{display:block}
+.numrow input{width:110px;padding:8px;border:1px solid var(--line);border-radius:8px}
+#tbar{position:fixed;left:0;right:0;bottom:0;background:#7c2d12;color:#fff;padding:6px 12px;display:none;gap:8px;align-items:center;flex-wrap:wrap;z-index:70;font-size:.9rem}
+#tbar.on{display:flex}
+#tbar button{background:transparent;color:#fff;border-color:#fdba74;min-height:32px;padding:3px 10px}
+.opt.sol{outline:2px dashed #7c2d12;outline-offset:1px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Chemie 9 · Elektrolyse und Salzbildung</h1><p>Selbstständig arbeiten · Tablet · ca. 90 Minuten</p></div>
+  <button id="wsBtn">📖 Wortspeicher</button>
+</header>
+<div id="nav"></div>
+<main>
+
+<!-- ============ 0 START ============ -->
+<section class="step" data-s="0">
+  <div class="card">
+    <h2>Willkommen: Zinkiodid auswerten, Aluminium festhalten, Salzbildung beginnen</h2>
+    <p class="lead">Ihr habt die Zinkiodid-Übung durchgeführt, aber noch nicht ausgewertet. Außerdem fehlt der Hefteintrag zur Aluminiumherstellung aus dem Video. Beides holst du heute nach. Danach beginnt das neue Thema <b>Salzbildung</b> im Mebis-Kurs. Du arbeitest ohne Lehrkraft. Die Seite gibt dir bei jeder Aufgabe sofort Rückmeldung.</p>
+    <div class="goal"><b>Du kannst danach:</b>
+      <ul>
+        <li>die <b>Synthese</b> von Zinkiodid und die <b>Elektrolyse</b> der Zinkiodid-Lösung mit Teilgleichungen beschreiben und als freiwillige bzw. erzwungene Reaktion einordnen,</li>
+        <li>die <b>Herstellung von Aluminium</b> durch Schmelzflusselektrolyse darstellen und die Umweltaspekte bewerten,</li>
+        <li>die <b>Bildung von Natriumchlorid</b> als Redoxreaktion mit Elektronenabgabe und Elektronenaufnahme erklären.</li>
+      </ul>
+    </div>
+    <h3>Ablauf (Richtwerte)</h3>
+    <table class="t">
+      <tr><th>Schritt</th><th>Was</th><th>Zeit</th></tr>
+      <tr><td>A</td><td>Auswertung der Zinkiodid-Übung + Hefteintrag 1</td><td>25 min</td></tr>
+      <tr><td>B</td><td>Aluminiumherstellung + Hefteintrag 2</td><td>22 min</td></tr>
+      <tr><td>C</td><td>Salzbildung im Mebis-Kurs + Hefteintrag 3</td><td>33 min</td></tr>
+      <tr><td>Abschluss</td><td>Selbsteinschätzung, alles ins Heft</td><td>5 min</td></tr>
+    </table>
+    <h3>So arbeitest du</h3>
+    <ul>
+      <li>Die Aufgaben schalten nacheinander „Weiter“ frei. Bei einer falschen Antwort bekommst du einen Hinweis und versuchst es noch einmal.</li>
+      <li>Die <b>Hefteinträge</b> füllst du hier mit Auswahllisten aus. Danach kopierst du sie mit einem Klick in dein digitales Heft. Du kannst eigene Ergänzungen anfügen.</li>
+      <li>Wenn du nicht weiterkommst: Tipp aufklappen, im <b>Wortspeicher</b> (oben rechts) nachsehen, dann eine Mitschülerin oder einen Mitschüler fragen.</li>
+      <li>Du brauchst dein digitales Heft, deine Notizen oder Fotos von der Zinkiodid-Übung und deinen Zugang zu Mebis.</li>
+      <li>Dein Fortschritt wird <b>automatisch in diesem Browser gespeichert</b>. Arbeite am selben Gerät und im selben Browser weiter. Teilt ihr ein Gerät, klicke vor dem Start auf „Neu beginnen“.</li>
+    </ul>
+    <label class="ck" id="ckStart"><input type="checkbox" id="startBox"> <span>Mein Heft, meine Notizen oder Fotos der Zinkiodid-Übung und mein Mebis-Zugang sind bereit.</span></label>
+    <div class="gate"><button class="primary next">Los geht's ▶</button><span class="hint need"></span><button id="resetBtn" style="margin-left:auto">Neu beginnen</button></div>
+  </div>
+</section>
+
+<!-- ============ 1 TEIL A ============ -->
+<section class="step" data-s="1">
+  <div class="card">
+    <h2>A · Auswertung der Zinkiodid-Übung</h2>
+    <div class="goal"><b>Du kannst danach:</b> deine Beobachtungen mit den Erwartungen vergleichen und Synthese sowie Elektrolyse von Zinkiodid mit Teilgleichungen erklären.</div>
+    <h3>1 · Was habt ihr gesehen?</h3>
+    <p>Schreibe in eigenen Worten auf, was ihr beobachtet habt. Nutze dein Heft, deine Fotos oder die Erinnerung deiner Gruppe. Beschreibe nur, was man sieht, und erkläre noch nichts.</p>
+    <div class="task"><div class="q">Zink-Pulver + Iod-Lösung</div><textarea class="own" id="bZn" placeholder="z. B. Farbe vorher und nachher, Rückstand, Lösung nach dem Absetzen …"></textarea></div>
+    <div class="task"><div class="q">Elektrolyse: am Minuspol (−)</div><textarea class="own" id="bMi" placeholder="Was setzt sich an der Elektrode ab? Wie sieht es aus?"></textarea></div>
+    <div class="task"><div class="q">Elektrolyse: am Pluspol (+)</div><textarea class="own" id="bPl" placeholder="Was passiert in der Lösung rund um die Elektrode?"></textarea></div>
+    <div class="task"><div class="q">Freiwillig: Falls ihr danach einen Motor oder eine LED angeschlossen habt</div><textarea class="own" id="bMo" placeholder="Was ist passiert?"></textarea></div>
+    <p class="hint" id="obsHint">Pro Feld mindestens ein vollständiger Satz, dann geht es weiter.</p>
+  </div>
+  <div class="card">
+    <h3>2 · Vergleiche mit dem, was zu erwarten ist</h3>
+    <p class="hint">Weicht deine Beobachtung ab? Dann notiere dir die Abweichung im Heft und überlege, woran sie liegen könnte (zum Beispiel Zink oder Iod im Überschuss, zu kurze Zeit).</p>
+    <div id="aZn"></div>
+    <div id="aMi"></div>
+    <div id="aPl"></div>
+    <p class="hint">Hinweis: Entstehen am Pluspol zusätzlich Gasblasen, ist die Spannung so hoch, dass auch Wasser zerlegt wird.</p>
+  </div>
+  <div class="card">
+    <h3>3 · Erkläre mit Elektronen</h3>
+    <div id="tDon"></div>
+    <div id="tPol"></div>
+    <div id="tFrei"></div>
+    <div id="tMot"></div>
+    <div id="he1"></div>
+    <div class="gate"><button class="primary next">Weiter zur Aluminiumherstellung ▶</button><span class="hint need"></span></div>
+  </div>
+</section>
+
+<!-- ============ 2 TEIL B ============ -->
+<section class="step" data-s="2">
+  <div class="card">
+    <h2>B · Die Herstellung von Aluminium</h2>
+    <div class="goal"><b>Du kannst danach:</b> den Aufbau der Schmelzflusselektrolyse beschreiben, die Teilgleichungen angeben und die Umweltaspekte bewerten.</div>
+    <p class="lead">Im Video aus der letzten Stunde hast du gesehen, wie Aluminium im Norden Deutschlands hergestellt wird. Hier hältst du das Wichtigste fest. Aluminium ist ein sehr unedles Metall und lässt sich deshalb nicht wie Eisen mit Kohle gewinnen. Man braucht dafür die <b>Elektrolyse</b>.</p>
+    <p class="hint">Zum Nachschauen (freiwillig): <a href="https://youtu.be/zpLSBWeKIQY" target="_blank" rel="noopener">Wie geht das? Aluminium – Der Norden und das Leichtmetall (NDR)</a></p>
+    <h3>Aufbau der Schmelzflusselektrolyse</h3>
+    <svg id="alsvg" class="wsvg" viewBox="0 0 760 380" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial,sans-serif">
+      <rect x="0" y="0" width="760" height="380" fill="#ffffff"/>
+      <rect x="290" y="14" width="200" height="34" rx="8" fill="#eef5fd" stroke="#12304f" stroke-width="2"/>
+      <text x="390" y="36" text-anchor="middle" font-size="14" fill="#12304f">Gleichspannungsquelle</text>
+      <text x="272" y="26" text-anchor="middle" font-size="20" font-weight="700" fill="#c0262d">+</text>
+      <text x="508" y="26" text-anchor="middle" font-size="22" font-weight="700" fill="#1d4ed8">−</text>
+      <polyline points="290,31 250,31 250,96" fill="none" stroke="#c0262d" stroke-width="3"/>
+      <polyline points="250,72 450,72 450,96" fill="none" stroke="#c0262d" stroke-width="3"/>
+      <polyline points="490,31 720,31 720,314 664,314" fill="none" stroke="#1d4ed8" stroke-width="3"/>
+      <rect x="150" y="110" width="530" height="230" rx="10" fill="#e5e7eb" stroke="#6b7280" stroke-width="3"/>
+      <rect x="166" y="124" width="498" height="130" fill="#fde7c7"/>
+      <rect x="166" y="254" width="498" height="50" fill="#cbd5e1"/>
+      <rect x="166" y="304" width="498" height="20" fill="#1f2937"/>
+      <rect x="228" y="96" width="44" height="110" fill="#374151"/>
+      <rect x="428" y="96" width="44" height="110" fill="#374151"/>
+      <text x="300" y="91" font-size="14" fill="#111">O₂ → CO₂</text>
+      <text x="300" y="176" font-size="15" fill="#7c2d12">← O²⁻</text>
+      <text x="548" y="176" font-size="15" fill="#7c2d12">Al³⁺ ↓</text>
+      <text x="536" y="284" font-size="15" font-weight="700" fill="#334155">Al (l)</text>
+      <g font-size="14" fill="#12304f" text-anchor="end">
+        <text x="140" y="140">Anode (+)</text><text x="140" y="158" font-size="12">Kohlenstoff</text>
+        <text x="140" y="204">Schmelze</text><text x="140" y="222" font-size="12">Aluminiumoxid</text>
+        <text x="140" y="278">flüssiges</text><text x="140" y="296">Aluminium</text>
+        <text x="140" y="320">Kathode (−)</text>
+      </g>
+      <g stroke="#94a3b8" stroke-width="1">
+        <line x1="146" y1="148" x2="226" y2="148"/><line x1="146" y1="212" x2="200" y2="212"/><line x1="146" y1="288" x2="200" y2="288"/><line x1="146" y1="316" x2="200" y2="316"/>
+      </g>
+    </svg>
+    <div class="row"><button id="alPng" class="primary">Bild kopieren</button><span class="hint" id="alMsg"></span></div>
+    <div id="alOut"></div>
+  </div>
+  <div class="card">
+    <h3>Hefteintrag 2</h3>
+    <div id="he2"></div>
+  </div>
+  <div class="card">
+    <h3>Bewerte die Umweltaspekte</h3>
+    <div id="tAnode"></div>
+    <div class="task" id="tRec"><div class="q">Eine Getränkedose aus Primäraluminium braucht für ihre Herstellung etwa 720 kJ. Aus recyceltem Aluminium braucht dieselbe Dose etwa 36 kJ. Wie viel Prozent der Energie braucht das Recycling?</div>
+      <div class="row numrow"><input id="recIn" type="number" inputmode="decimal"> % <button id="recBtn">Prüfen</button></div>
+      <details class="tip"><summary>Tipp</summary>Teile den kleineren Wert durch den größeren und rechne in Prozent um.</details>
+      <div class="fb" id="recFb"></div></div>
+    <div id="tWerb"></div>
+    <div class="task"><div class="q">Schreibe zwei Sätze für dein Heft: Ist Aluminium aus Sicht der Umwelt ein „gutes“ oder ein „schlechtes“ Material? Begründe mit einem Argument aus der Herstellung und einem aus dem Recycling.</div>
+      <textarea class="own" id="bBew" placeholder="Meine Bewertung …"></textarea>
+      <details class="tip"><summary>Tipp</summary>Du kannst auch die Erklärbär-KI fragen: <a href="https://t1p.de/xgxf3" target="_blank" rel="noopener">https://t1p.de/xgxf3</a>. Schreibe die Bewertung aber selbst.</details>
+      <div class="hint" id="bewHint">Mindestens 60 Zeichen.</div></div>
+    <div class="gate"><button class="primary next">Weiter zur Salzbildung ▶</button><span class="hint need"></span></div>
+  </div>
+</section>
+
+<!-- ============ 3 TEIL C ============ -->
+<section class="step" data-s="3">
+  <div class="card">
+    <h2>C · Salzbildung: Natriumchlorid</h2>
+    <div class="goal"><b>Du kannst danach:</b> die Bildung von Natriumchlorid aus den Elementen als Redoxreaktion beschreiben und erklären, warum sie Energie abgibt.</div>
+    <p class="lead">Aus dem giftigen Gas Chlor und dem unedlen Metall Natrium entsteht Kochsalz. Dabei leuchtet es hell auf und es wird sehr viel Wärme frei. Im Mebis-Kurs siehst du den Film dazu und übst auf der Teilchenebene.</p>
+    <p><a class="lk" href="https://lernplattform.bycs.de/course/view.php?id=2841108" target="_blank" rel="noopener">▶ Mebis-Kurs öffnen</a> <a class="lk alt" href="https://dl.ccb-online.de/chemie/it13_synthese_von_nacl/" target="_blank" rel="noopener">Simulation Natriumchlorid-Synthese</a></p>
+    <h3>So geht es im Mebis-Kurs</h3>
+    <ol>
+      <li>Öffne den Kurs am besten im <b>Chrome-Browser</b>. Kopfhörer sind erlaubt.</li>
+      <li>Klicke auf die Kachel <b>„Natriumchlorid-Synthese“</b> und arbeite die Stationen der Lernlandkarte der Reihe nach ab.</li>
+      <li>Kennzeichne jede fertige Station mit „Als erledigt kennzeichnen“.</li>
+    </ol>
+    <h3>Pflichtstationen</h3>
+    <div id="pflicht"></div>
+    <details class="tip"><summary>Wenn du schneller bist (freiwillig)</summary>
+      <ul>
+        <li>Fill-in-the-blanks: Berechnung der Reaktionsenergie</li>
+        <li>Arbeitsauftrag: Energiediagramm der Natriumchlorid-Synthese (ins Heft)</li>
+        <li>Drag&amp;Drop: Energieumsätze bei der Synthese von Natriumchlorid</li>
+        <li>Hand auf's Herz!</li>
+        <li>Lückentext: Was treibt die Salzbildung an?</li>
+      </ul>
+      <p>Wenn du alle Stationen geschafft hast, bekommst du den Badge „Kochsalz-Checker“.</p>
+    </details>
+    <label class="ck" id="ckPlanB"><input type="checkbox" id="planB"> <span><b>Plan B:</b> Ich komme nicht in den Mebis-Kurs. Ich öffne stattdessen die Simulation (blauer Knopf oben) und bearbeite die Aufgaben unten.</span></label>
+  </div>
+  <div class="card">
+    <h3>Prüfe, was du verstanden hast</h3>
+    <div id="c3"></div>
+    <div id="c4"></div>
+    <div id="c5"></div>
+    <div id="he3"></div>
+    <div class="gate"><button class="primary next">Weiter zum Abschluss ▶</button><span class="hint need"></span></div>
+  </div>
+</section>
+
+<!-- ============ 4 ABSCHLUSS ============ -->
+<section class="step" data-s="4">
+  <div class="card">
+    <h2>Abschluss</h2>
+    <h3>1 · Wie sicher fühlst du dich?</h3>
+    <div id="ampel"></div>
+    <h3>2 · Alle Hefteinträge auf einmal kopieren</h3>
+    <p class="hint">Falls du einen Eintrag vergessen hast: Hier ist alles zusammen. Prüfe danach, ob dein Heft vollständig ist: Beobachtungen, Hefteintrag 1 (Zinkiodid), Hefteintrag 2 (Aluminium), Hefteintrag 3 (Salzbildung).</p>
+    <div class="copyrow"><button id="copyAll" class="primary">Alles in die Zwischenablage kopieren</button><span class="hint" id="copyAllMsg"></span></div>
+    <h3>3 · Meine offenen Fragen</h3>
+    <p class="hint">Schreibe dir auf, was du noch nicht sicher kannst. Bringe die Fragen in die nächste Stunde mit.</p>
+    <textarea class="own" id="myQ" placeholder="Das möchte ich noch klären …"></textarea>
+  </div>
+  <div class="card">
+    <h2>Wenn du noch Zeit hast</h2>
+    <h3>Lernkarten zu den Fachbegriffen</h3>
+    <p class="hint">Sage zuerst die Erklärung laut, dann klappe die Karte auf.</p>
+    <div id="cards"></div>
+    <h3>Aufgabe: Lithium und Fluor</h3>
+    <p>Erkläre im Heft die Bildung von Lithium-Kationen und Fluorid-Anionen mit Energiestufenmodellen. Erkläre am Beispiel das Donator-Akzeptor-Konzept.</p>
+    <details class="tip"><summary>Lösungshinweis</summary>
+      <p>Lithium hat 1 Außenelektron und gibt es ab. Es entsteht Li⁺ mit der Elektronenkonfiguration von Helium. Lithium ist der <b>Elektronendonator</b>. Fluor hat 7 Außenelektronen und nimmt 1 Elektron auf. Es entsteht F⁻ mit der Konfiguration von Neon. Fluor ist der <b>Elektronenakzeptor</b>. Im Energiestufenmodell zeichnest du bei Li das Elektron auf der 2. Stufe, das abgegeben wird, und bei F das Elektron, das auf der 2. Stufe aufgenommen wird.</p>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<div class="modal" id="wsModal"><div class="box">
+  <h2>Wortspeicher</h2>
+  <ul>
+    <li><b>Elektrolyse:</b> Zerlegung einer Verbindung durch elektrischen Strom (erzwungene Redoxreaktion).</li>
+    <li><b>Kathode:</b> Minuspol bei der Elektrolyse. Dort findet die Reduktion statt.</li>
+    <li><b>Anode:</b> Pluspol bei der Elektrolyse. Dort findet die Oxidation statt.</li>
+    <li><b>Oxidation:</b> Abgabe von Elektronen.</li>
+    <li><b>Reduktion:</b> Aufnahme von Elektronen.</li>
+    <li><b>Elektronendonator:</b> Teilchen, das Elektronen abgibt.</li>
+    <li><b>Elektronenakzeptor:</b> Teilchen, das Elektronen aufnimmt.</li>
+    <li><b>Redoxreaktion:</b> Reaktion mit Elektronenübergang (Oxidation und Reduktion laufen gleichzeitig).</li>
+    <li><b>Schmelzflusselektrolyse:</b> Elektrolyse einer geschmolzenen Verbindung, zum Beispiel von Aluminiumoxid.</li>
+    <li><b>Rotschlamm:</b> stark alkalischer Abfall bei der Gewinnung von Aluminiumoxid aus Bauxit.</li>
+    <li><b>Sekundäraluminium:</b> Aluminium aus Altmetall (Recycling). Primäraluminium wird aus Bauxit hergestellt.</li>
+    <li><b>Kation / Anion:</b> positives / negatives Ion. Metallatome bilden Kationen, Nichtmetallatome bilden Anionen.</li>
+    <li><b>Edelgaskonfiguration:</b> Elektronenanordnung wie bei einem Edelgas. Ionen der Hauptgruppen streben sie an.</li>
+    <li><b>exotherm / endotherm:</b> Energie wird an die Umgebung abgegeben / aus der Umgebung aufgenommen.</li>
+  </ul>
+  <button class="primary" id="wsClose">Schließen</button>
+</div></div>
+
+<div id="tbar"><b>Lehrermodus</b><span>Sprung:</span><button data-j="0">Start</button><button data-j="1">A</button><button data-j="2">B</button><button data-j="3">C</button><button data-j="4">Abschluss</button><button id="solveBtn">Schritt lösen</button><button id="allBtn">Alles lösen</button><button id="solBtn">Lösungen zeigen</button><button id="freshBtn">Neu laden (leer)</button><button id="exitBtn">Beenden</button><span>Speichern ist im Lehrermodus aus.</span></div>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+var shuffle = function(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+var esc = function(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+var T = /[?&]lehrer/.test(location.search);
+var REG = [];
+var S = { step: 0, max: 0, ok: {}, ampel: {} };
+
+/* ---------- Auswahlfrage: Einfachauswahl, Wiederholung bis richtig ---------- */
+function mc(id, cfg, key) {
+  var el = $(id);
+  el.classList.add('task');
+  var order = shuffle(cfg.opts.map(function(o, i){ return i; }));
+  var html = '<div class="q">' + cfg.q + '</div><div class="opts">';
+  order.forEach(function(i){
+    html += '<label class="opt"><input type="radio" name="' + id + '" value="' + i + '"> <span>' + cfg.opts[i].t + '</span></label>';
+  });
+  html += '</div>' + (cfg.tip ? '<details class="tip"><summary>Tipp</summary>' + cfg.tip + '</details>' : '') + '<div class="fb"></div>';
+  el.innerHTML = html;
+  var fb = el.querySelector('.fb'), done = false;
+  $$('input', el).forEach(function(inp){ inp.addEventListener('change', function(){
+    if (done) return; var o = cfg.opts[+inp.value], lab = inp.closest('.opt');
+    if (o.ok) { done = true; lab.classList.add('right'); fb.className = 'fb good'; fb.innerHTML = '✓ ' + (o.fb || 'Richtig.'); $$('input', el).forEach(function(x){ x.disabled = true; }); if (key) S.ok[key] = true; refresh(); }
+    else { lab.classList.add('wrong'); fb.className = 'fb bad'; fb.innerHTML = '✗ ' + (o.fb || 'Nicht ganz. Versuche es noch einmal.'); setTimeout(function(){ lab.classList.remove('wrong'); inp.checked = false; }, 1400); }
+  }); });
+  REG.push({ el: el, cfg: cfg });
+  window.__MCS = window.__MCS || []; window.__MCS.push({ id: id, opts: cfg.opts.map(function(o){ return { t: o.t, ok: !!o.ok }; }) });
+}
+
+/* ---------- Hefteintrag-Baukasten (Lücken per Auswahl) ---------- */
+var HE = {};
+function gapHTML(text) {
+  return text.replace(/\[\[(.+?)\]\]/g, function(_, g){
+    var opts = g.split(';'), right = null;
+    opts = opts.map(function(o){ if (o.slice(-1) === '*') { o = o.slice(0, -1); right = o; } return o; });
+    return '<select data-r="' + esc(right) + '"><option value="">…</option>' + shuffle(opts).map(function(o){ return '<option>' + esc(o) + '</option>'; }).join('') + '</select>';
+  });
+}
+function buildHE(id, title, blocks, key) {
+  var el = $(id), h = '<div class="he"><h3 class="hh">✏️ ' + title + '</h3><div class="hint">Wähle in jeder Lücke die richtige Möglichkeit. Dann kopierst du den Eintrag in dein Heft.</div>';
+  blocks.forEach(function(b){
+    if (b.h2) h += '<div class="hl2">' + b.h2 + '</div>';
+    else if (b.h3) h += '<div class="hl3">' + b.h3 + '</div>';
+    else if (b.p) h += '<p>' + gapHTML(b.p) + '</p>';
+  });
+  h += '<div class="hl3">Eigene Ergänzung (freiwillig)</div><textarea class="own" placeholder="z. B. eine Skizze beschreiben, ein Beispiel, eine Frage an mich selbst …"></textarea>';
+  h += '<div class="copyrow"><button class="primary cpy" disabled>In die Zwischenablage kopieren</button><span class="hint msg">Zuerst alle Lücken richtig ausfüllen.</span></div></div>';
+  el.innerHTML = h; HE[id] = { el: el, key: key };
+  $$('select', el).forEach(function(s){ s.addEventListener('change', function(){
+    s.classList.remove('ok','no'); if (s.value) s.classList.add(s.value === s.dataset.r ? 'ok' : 'no');
+    var all = $$('select', el).every(function(x){ return x.value === x.dataset.r; });
+    S.ok[key] = all; $$('.cpy', el)[0].disabled = !all; $$('.msg', el)[0].textContent = all ? '✓ Alles richtig. Du kannst kopieren.' : 'Rot markierte Lücken noch einmal überlegen.'; refresh(); }); });
+  $$('.cpy', el)[0].addEventListener('click', function(){ copyHE([id], $$('.msg', el)[0]); });
+}
+function heContent(id) {
+  var el = HE[id].el.querySelector('.he'), html = '', plain = '';
+  Array.prototype.forEach.call(el.children, function(c){
+    if (c.classList.contains('hl2')) { html += '<h2>' + c.innerHTML + '</h2>'; plain += '\n' + c.textContent + '\n'; }
+    else if (c.classList.contains('hl3')) { if (/Eigene Erg/.test(c.textContent)) return; html += '<h3>' + c.innerHTML + '</h3>'; plain += '\n' + c.textContent + '\n'; }
+    else if (c.tagName === 'P') { var cl = c.cloneNode(true), vals = $$('select', c).map(function(x){ return x.value; }); $$('.tsol', cl).forEach(function(x){ x.remove(); }); $$('select', cl).forEach(function(s, k){ var b = document.createElement('b'); b.textContent = vals[k]; s.replaceWith(b); }); html += '<p>' + cl.innerHTML + '</p>'; plain += cl.textContent + '\n'; }
+    else if (c.tagName === 'TEXTAREA' && c.value.trim()) { html += '<p><i>Meine Ergänzung: ' + esc(c.value) + '</i></p>'; plain += 'Meine Ergänzung: ' + c.value + '\n'; }
+  });
+  return { html: html, plain: plain };
+}
+function copyHE(ids, msgEl) {
+  var html = '', plain = '';
+  ids.forEach(function(id){ var c = heContent(id); html += c.html; plain += c.plain + '\n'; });
+  function ok() { msgEl.textContent = '✓ Kopiert. Jetzt in dein digitales Heft einfügen.'; }
+  function fallback() {
+    var d = document.createElement('div'); d.innerHTML = html; d.style.cssText = 'position:fixed;left:-9999px;top:0;'; document.body.appendChild(d);
+    var r = document.createRange(); r.selectNodeContents(d); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    var good = false; try { good = document.execCommand('copy'); } catch (e) {} sel.removeAllRanges(); document.body.removeChild(d);
+    if (good) ok(); else msgEl.textContent = 'Kopieren nicht möglich. Markiere den Text selbst und kopiere ihn.';
+  }
+  try {
+    if (navigator.clipboard && window.ClipboardItem) {
+      navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([plain], { type: 'text/plain' }) })]).then(ok, fallback);
+    } else fallback();
+  } catch (e) { fallback(); }
+}
+
+/* ---------- Schritte und Freischaltung ---------- */
+var STEPS = [ { t: 'Start', min: 5 }, { t: 'A Zinkiodid', min: 25 }, { t: 'B Aluminium', min: 22 }, { t: 'C Salzbildung', min: 33 }, { t: 'Abschluss', min: 5 } ];
+var NAMES = { start: 'Startcheck', bZn: 'Beobachtung Zink + Iod', bMi: 'Beobachtung Minuspol', bPl: 'Beobachtung Pluspol', aZn: 'Erwartung Zink + Iod', aMi: 'Erwartung Minuspol', aPl: 'Erwartung Pluspol',
+  tDon: 'Aufgabe Donator', tPol: 'Aufgabe Wanderung der Ionen', tFrei: 'Aufgabe freiwillig/erzwungen', he1: 'Hefteintrag 1',
+  he2: 'Hefteintrag 2', tAnode: 'Aufgabe Anode', tRec: 'Rechenaufgabe', tWerb: 'Aufgabe Werbung', bBew: 'eigene Bewertung',
+  mebis: 'Pflichtstationen (oder Plan B)', c3: 'Aufgabe Edelgaskonfiguration', c4: 'Aufgabe exotherm', c5: 'Aufgabe Magnesiumchlorid', he3: 'Hefteintrag 3' };
+function need(i) {
+  if (T) return '';
+  var keys = [];
+  if (i === 1) keys = ['start'];
+  if (i === 2) keys = ['bZn', 'bMi', 'bPl', 'aZn', 'aMi', 'aPl', 'tDon', 'tPol', 'tFrei', 'he1'];
+  if (i === 3) keys = ['he2', 'tAnode', 'tRec', 'tWerb', 'bBew'];
+  if (i === 4) keys = ['mebis', 'c3', 'c4', 'c5', 'he3'];
+  var m = []; keys.forEach(function(k){ if (!S.ok[k]) m.push(NAMES[k]); });
+  return m.length ? 'Noch offen: ' + m.join(', ') : '';
+}
+function renderNav() {
+  var nav = $('nav'); nav.innerHTML = '';
+  STEPS.forEach(function(s, i){
+    var b = document.createElement('button'); b.textContent = s.t;
+    b.className = (i === S.step ? 'cur ' : '') + (i < S.max ? 'done' : '');
+    b.disabled = i > S.max && !T; b.addEventListener('click', function(){ go(i); });
+    nav.appendChild(b);
+  });
+  var rest = 0; for (var i = S.step; i < STEPS.length; i++) rest += STEPS[i].min;
+  var t = document.createElement('span'); t.className = 'time'; t.textContent = 'noch ca. ' + rest + ' min'; nav.appendChild(t);
+}
+function go(i) {
+  S.step = i; if (i > S.max) S.max = i;
+  $$('.step').forEach(function(s){ s.classList.toggle('cur', +s.dataset.s === i); });
+  renderNav(); refresh(); window.scrollTo(0, 0);
+}
+function refresh() {
+  $$('.step').forEach(function(sec){
+    var i = +sec.dataset.s, n = need(i + 1);
+    $$('.next', sec).forEach(function(b){ b.disabled = !!n; });
+    $$('.need', sec).forEach(function(h){ h.textContent = n; });
+  });
+  renderNav();
+}
+$$('.next').forEach(function(b){ b.addEventListener('click', function(){ go(S.step + 1); }); });
+$('wsBtn').addEventListener('click', function(){ $('wsModal').classList.add('on'); });
+$('wsClose').addEventListener('click', function(){ $('wsModal').classList.remove('on'); });
+
+/* ---------- 0 Start ---------- */
+$('startBox').addEventListener('change', function(){ S.ok.start = this.checked; $('ckStart').classList.toggle('on', this.checked); refresh(); });
+
+/* ---------- A Beobachtung (eigene Worte, Eingabe löst kein Neuzeichnen aus) ---------- */
+[['bZn', 'bZn'], ['bMi', 'bMi'], ['bPl', 'bPl']].forEach(function(p){
+  $(p[0]).addEventListener('input', function(){ S.ok[p[1]] = this.value.trim().length >= 25; refresh(); });
+});
+mc('aZn', { q: 'Zink-Pulver wird in die gelb-braune Iod-Lösung gegeben und umgerührt. Was ist nach einiger Zeit zu erwarten?', opts: [
+  { t: 'Die gelb-braune Farbe verschwindet, über dem grauen Zink steht eine klare, farblose Lösung.', ok: true, fb: 'Richtig: Das Iod wird verbraucht, deshalb verschwindet die Farbe.' },
+  { t: 'Die gelb-braune Farbe wird dunkler, weil bei der Reaktion zusätzliches Iod in der Lösung entsteht.', fb: 'Iod ist ein Ausgangsstoff. Es wird verbraucht und entsteht hier nicht.' },
+  { t: 'Die Lösung bleibt gelb-braun, und das graue Zink löst sich dabei vollständig in ihr auf.', fb: 'Dann hätte keine Reaktion stattgefunden. Die Farbe zeigt aber das Iod an, und das ist weg.' }] }, 'aZn');
+mc('aMi', { q: 'Bei der Elektrolyse der Zinkiodid-Lösung scheidet sich ein Metall ab. Wo und wie sieht man es?', opts: [
+  { t: 'Am Minuspol wachsen graue, verästelte Kristalle aus Zink auf der Elektrode.', ok: true, fb: 'Richtig: Positive Zink-Ionen wandern zum Minuspol und nehmen dort Elektronen auf.' },
+  { t: 'Am Pluspol wachsen graue, verästelte Kristalle aus Zink auf der Elektrode.', fb: 'Zink-Ionen sind positiv geladen. Sie wandern zum Minuspol.' },
+  { t: 'Am Minuspol färbt sich die Lösung gelb-braun, weil dort Iod an der Elektrode entsteht.', fb: 'Iod entsteht aus negativen Iodid-Ionen. Diese wandern zum Pluspol.' }] }, 'aMi');
+mc('aPl', { q: 'Was ist am Pluspol zu beobachten?', opts: [
+  { t: 'Es bilden sich gelb-braune Schlieren, weil dort Iod aus den Iodid-Ionen entsteht.', ok: true, fb: 'Richtig: Iodid-Ionen geben am Pluspol Elektronen ab und bilden Iod.' },
+  { t: 'Es bilden sich graue Kristalle, weil dort Zink aus den Zink-Ionen entsteht.', fb: 'Zink entsteht am Minuspol, nicht am Pluspol.' },
+  { t: 'Die Lösung bleibt dort farblos, weil am Pluspol kein neuer Stoff entsteht.', fb: 'An beiden Elektroden entsteht ein Stoff. Am Pluspol ist es Iod, erkennbar an der Farbe.' }] }, 'aPl');
+
+mc('tDon', { q: 'Bei der Synthese gibt Zink Elektronen an Iod ab. Welche Aussage beschreibt das richtig?', opts: [
+  { t: 'Zink ist der Donator und wird oxidiert, Iod nimmt die Elektronen auf und wird reduziert.', ok: true, fb: 'Richtig: Oxidation ist die Elektronenabgabe, Reduktion die Elektronenaufnahme.' },
+  { t: 'Zink ist der Akzeptor und wird oxidiert, Iod gibt die Elektronen ab und wird reduziert.', fb: 'Wer Elektronen abgibt, ist der Donator. Das ist hier das Zink.' },
+  { t: 'Zink ist der Donator und wird reduziert, Iod nimmt die Elektronen auf und wird oxidiert.', fb: 'Die Abgabe von Elektronen heißt Oxidation, nicht Reduktion.' }],
+  tip: 'Zink wird zu Zn²⁺. Hat es dabei Elektronen abgegeben oder aufgenommen?' }, 'tDon');
+mc('tPol', { q: 'Welche Teilchen wandern bei der Elektrolyse der Zinkiodid-Lösung zum Minuspol (Kathode)?', opts: [
+  { t: 'Die positiv geladenen Zink-Ionen Zn²⁺, weil sich entgegengesetzte Ladungen anziehen.', ok: true, fb: 'Richtig: Kationen wandern zur Kathode. Dort nehmen sie Elektronen auf.' },
+  { t: 'Die negativ geladenen Iodid-Ionen I⁻, weil sich gleiche Ladungen gegenseitig anziehen.', fb: 'Gleiche Ladungen stoßen sich ab. Die Iodid-Ionen wandern zum Pluspol.' },
+  { t: 'Die ungeladenen Zink-Atome Zn, weil sie als Metall zum Minuspol gezogen werden.', fb: 'In der Lösung liegen Zink-Ionen vor, keine Atome. Nur geladene Teilchen wandern im elektrischen Feld.' }] }, 'tPol');
+mc('tFrei', { q: 'Synthese und Elektrolyse von Zinkiodid laufen in entgegengesetzte Richtungen. Welche Aussage vergleicht beide richtig?', opts: [
+  { t: 'Die Synthese läuft von selbst ab, die Elektrolyse muss durch Gleichspannung erzwungen werden.', ok: true, fb: 'Richtig: Für die Umkehrung der freiwilligen Reaktion muss Energie zugeführt werden.' },
+  { t: 'Die Elektrolyse läuft von selbst ab, die Synthese muss durch Gleichspannung erzwungen werden.', fb: 'Bei der Synthese reichte es, Zink und Iod zusammenzugeben. Strom war nicht nötig.' },
+  { t: 'Beide Reaktionen laufen von selbst ab, sie unterscheiden sich in der Reaktionsgeschwindigkeit.', fb: 'Die Elektrolyse hört auf, sobald man die Spannung abschaltet. Sie läuft also nicht von selbst.' }],
+  tip: 'Was musstest du bei der Synthese tun, und was bei der Elektrolyse?' }, 'tFrei');
+mc('tMot', { q: 'Freiwillig: Nach der Elektrolyse wurde statt der Batterie ein Motor angeschlossen, und er lief kurz. Wie lässt sich das erklären?', opts: [
+  { t: 'Zink und Iod bilden an den Elektroden wieder Zinkiodid. Diese freiwillige Reaktion liefert den Strom.', ok: true, fb: 'Richtig: Die Anordnung wirkt als galvanische Zelle. Die Elektroden tragen die Ausgangsstoffe der Synthese.' },
+  { t: 'Die Elektroden speichern die Ladung der Batterie wie ein Kondensator, ohne dass ein Stoff reagiert.', fb: 'Ein Stoffumsatz ist nötig: An den Elektroden liegen Zink und Iod vor, und die reagieren.' },
+  { t: 'Das Wasser in der Lösung wird zerlegt, und die entstehenden Gase treiben den Motor an.', fb: 'Der Motor wird elektrisch betrieben, nicht von Gasen.' }] }, null);
+
+/* Hefteintrag 1 */
+buildHE('he1', 'Hefteintrag 1 · Zinkiodid: Synthese und Elektrolyse', [
+  { h2: '1 Zinkiodid: Synthese und Elektrolyse' },
+  { h3: 'Synthese (freiwillige Redoxreaktion)' },
+  { p: 'Gesamtgleichung: Zn (s) + I₂ (aq) → [[Zn²⁺ (aq) + 2 I⁻ (aq)*;Zn²⁻ (aq) + 2 I⁺ (aq);2 Zn²⁺ (aq) + I⁻ (aq)]]' },
+  { p: 'Oxidation: Zn → [[Zn²⁺ + 2 e⁻*;Zn²⁻ + 2 e⁻;Zn²⁺ − 2 e⁻]]. Zink ist der [[Elektronendonator*;Elektronenakzeptor]].' },
+  { p: 'Reduktion: I₂ + 2 e⁻ → [[2 I⁻*;2 I⁺;I₂²⁻]]. Iod ist der [[Elektronenakzeptor*;Elektronendonator]].' },
+  { h3: 'Elektrolyse (erzwungene Redoxreaktion)' },
+  { p: 'Gesamtgleichung: Zn²⁺ (aq) + 2 I⁻ (aq) → [[Zn (s) + I₂ (aq)*;Zn (s) + 2 I (aq);Zn⁺ (s) + I₂ (aq)]]. Dafür ist [[Gleichspannung*;Wechselspannung;keine Spannung]] nötig.' },
+  { p: 'Kathode (Minuspol): Zn²⁺ + 2 e⁻ → Zn. Das ist eine [[Reduktion*;Oxidation]].' },
+  { p: 'Anode (Pluspol): 2 I⁻ → I₂ + 2 e⁻. Das ist eine [[Oxidation*;Reduktion]].' }
+], 'he1');
+
+/* ---------- B Aluminium ---------- */
+buildHE('he2', 'Hefteintrag 2 · Herstellung von Aluminium', [
+  { h2: '2 Herstellung von Aluminium' },
+  { p: 'Aluminium wird durch [[Schmelzflusselektrolyse*;Synthese;Destillation]] aus geschmolzenem [[Aluminiumoxid*;Aluminiumchlorid;Aluminiumcarbonat]] gewonnen. Dazu sind einige Volt und eine sehr hohe Stromstärke (über 100 000 A) nötig.' },
+  { p: 'An der [[Kathode*;Anode]] (Minuspol) entsteht flüssiges Aluminium: Al³⁺ + 3 e⁻ → [[Al*;Al⁻;Al²⁺]]. Das ist eine [[Reduktion*;Oxidation]].' },
+  { p: 'An der [[Anode*;Kathode]] (Pluspol) entsteht [[Sauerstoff*;Wasserstoff;Chlor]]: 2 O²⁻ → [[O₂ + 4 e⁻*;O₂ − 4 e⁻;2 O + 2 e⁻]]. Das ist eine [[Oxidation*;Reduktion]]. Der Sauerstoff verbrennt mit dem Kohlenstoff der Elektrode zu [[Kohlenstoffdioxid*;Kohlenstoffmonooxid;Methan]].' },
+  { p: 'Umwelt: Für Primäraluminium wird Bauxit abgebaut. Dabei bleibt stark alkalischer [[Rotschlamm*;Gips;Kalkwasser]] als Abfall zurück, und der Energiebedarf ist sehr hoch. Aluminium aus [[Altmetall (Recycling)*;Bauxit;Rotschlamm]] braucht nur etwa 5 % der Energie.' }
+], 'he2');
+
+mc('tAnode', { q: 'Die Kohlenstoff-Anoden in der Aluminium-Elektrolyse müssen regelmäßig ersetzt werden. Warum?', opts: [
+  { t: 'Der entstehende Sauerstoff verbrennt den Kohlenstoff der Anode nach und nach zu Kohlenstoffdioxid.', ok: true, fb: 'Richtig: Die Anode wird dabei verbraucht. Deshalb entsteht an ihr CO₂.' },
+  { t: 'Der Kohlenstoff der Anode löst sich in der heißen Schmelze auf und wandert zur Kathode.', fb: 'Kohlenstoff reagiert hier mit dem Sauerstoff. Er wandert nicht durch die Schmelze.' },
+  { t: 'Das flüssige Aluminium trägt die Anode Schicht für Schicht ab, weil es sie chemisch angreift.', fb: 'Das Aluminium sammelt sich unten an der Kathode und kommt mit der Anode nicht in Kontakt.' }] }, 'tAnode');
+
+(function(){
+  function chk() {
+    var v = parseFloat(String($('recIn').value).replace(',', '.')), fb = $('recFb');
+    if (isNaN(v)) { fb.className = 'fb bad'; fb.textContent = 'Gib eine Zahl ein.'; return; }
+    if (Math.abs(v - 5) < 0.3) { fb.className = 'fb good'; fb.textContent = '✓ Richtig: 36 kJ von 720 kJ sind 5 %. Das Recycling spart also etwa 95 % der Energie.'; S.ok.tRec = true; $('recIn').disabled = true; $('recBtn').disabled = true; refresh(); }
+    else if (Math.abs(v - 20) < 0.5) { fb.className = 'fb bad'; fb.textContent = '✗ 20 ist das Verhältnis 720 : 36. Gefragt ist der Anteil in Prozent.'; }
+    else if (Math.abs(v - 95) < 0.5) { fb.className = 'fb bad'; fb.textContent = '✗ 95 % ist die Ersparnis. Gefragt ist der Anteil, den das Recycling noch braucht.'; }
+    else { fb.className = 'fb bad'; fb.textContent = '✗ Noch nicht. Rechne 36 geteilt durch 720 und dann mal 100.'; }
+  }
+  $('recBtn').addEventListener('click', chk);
+  $('recIn').addEventListener('keydown', function(e){ if (e.key === 'Enter') chk(); });
+})();
+mc('tWerb', { q: 'Eine Werbeagentur behauptet, Dosen aus Primäraluminium seien „sauberer“ als Dosen aus Recycling-Aluminium. Welche Gegenüberstellung widerlegt das am besten?', opts: [
+  { t: 'Primäraluminium braucht etwa das Zwanzigfache an Energie und hinterlässt Rotschlamm, Recycling spart beides.', ok: true, fb: 'Richtig: 720 kJ gegenüber 36 kJ je Dose sind das Zwanzigfache, und Rotschlamm entsteht nur bei der Bauxit-Verarbeitung.' },
+  { t: 'Recycling-Aluminium lässt sich schlecht wiederverwerten und ist wegen der Verunreinigungen weniger sauber.', fb: 'Aluminium lässt sich oft ohne Qualitätsverlust wieder einschmelzen. Gerade das macht das Recycling so sparsam.' },
+  { t: 'Beide Herstellungswege brauchen etwa gleich viel Strom, der Unterschied zeigt sich erst im Preis der Dose.', fb: 'Das stimmt nicht: Der Energiebedarf unterscheidet sich stark, nämlich um etwa das Zwanzigfache.' }] }, 'tWerb');
+$('bBew').addEventListener('input', function(){ var n = this.value.trim().length; S.ok.bBew = n >= 60; $('bewHint').textContent = n >= 60 ? '✓ Das reicht. Übernimm den Text in dein Heft.' : 'Mindestens 60 Zeichen (' + n + ' bisher).'; refresh(); });
+
+/* Skizze: ein Klick kopiert das Bild; nur wenn Kopieren nicht geht, wird es zum Halten/Rechtsklick angezeigt */
+$('alPng').addEventListener('click', function(){
+  var svg = $('alsvg').cloneNode(true); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.setAttribute('width', 1520); svg.setAttribute('height', 760); svg.removeAttribute('class');
+  var xml = new XMLSerializer().serializeToString(svg), img = new Image(), msg = $('alMsg');
+  function fallback(cv) {
+    msg.textContent = 'Kopieren geht hier nicht. Halte das Bild unten gedrückt (Tablet) oder nutze Rechtsklick.';
+    $('alOut').innerHTML = '<p><img alt="Schmelzflusselektrolyse von Aluminiumoxid" style="max-width:100%;border:1px solid var(--line);border-radius:8px"></p>';
+    $('alOut').querySelector('img').src = cv.toDataURL('image/png');
+  }
+  img.onload = function(){
+    var cv = document.createElement('canvas'); cv.width = 1520; cv.height = 760; var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, 1520, 760); cx.drawImage(img, 0, 0, 1520, 760);
+    cv.toBlob(function(b){
+      try { navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(function(){ $('alOut').innerHTML = ''; msg.textContent = '✓ Kopiert. Jetzt in dein Heft einfügen.'; }, function(){ fallback(cv); }); } catch (e) { fallback(cv); }
+    });
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+});
+
+/* ---------- C Salzbildung ---------- */
+(function(){
+  var ST = ['Film: Natriumchlorid-Synthese (notiere 3 Beobachtungen im Heft)', 'LearningApp: Bilder – Teilchenebene', 'LearningApp: Fachbegriffe – Bilder Teilchenebene', 'Hefteintrag: Fachbegriffe und Formelgleichungen (ins Heft übernehmen)', 'LearningApp: Fachbegriffe – Reaktionsgleichungen', 'LearningApp: Exotherme / endotherme Teilvorgänge'];
+  $('pflicht').innerHTML = ST.map(function(s){ return '<label class="ck"><input type="checkbox" class="stn"> <span>' + s + '</span></label>'; }).join('');
+  function upd() {
+    $$('.stn').forEach(function(c){ c.closest('.ck').classList.toggle('on', c.checked); });
+    $('ckPlanB').classList.toggle('on', $('planB').checked);
+    S.ok.mebis = $$('.stn').every(function(c){ return c.checked; }) || $('planB').checked; refresh();
+  }
+  $$('.stn').forEach(function(c){ c.addEventListener('change', upd); });
+  $('planB').addEventListener('change', upd);
+})();
+mc('c3', { q: 'Bei der Bildung von Natriumchlorid entstehen Na⁺- und Cl⁻-Ionen. Welche Elektronenanordnung haben diese beiden Ionen?', opts: [
+  { t: 'Na⁺ hat die Anordnung von Neon, Cl⁻ hat die Anordnung von Argon.', ok: true, fb: 'Richtig: Na⁺ hat 10 Elektronen wie Neon, Cl⁻ hat 18 Elektronen wie Argon.' },
+  { t: 'Na⁺ hat die Anordnung von Argon, Cl⁻ hat die Anordnung von Neon.', fb: 'Zähle nach: Na hat 11 Elektronen, Na⁺ daher 10. Das ist die Zahl von Neon.' },
+  { t: 'Na⁺ und Cl⁻ haben beide die Anordnung von Neon, weil beide Ionen zehn Elektronen besitzen.', fb: 'Cl hat 17 Elektronen. Mit einem Elektron mehr hat Cl⁻ insgesamt 18, das ist die Zahl von Argon.' }],
+  tip: 'Na hat 11 Elektronen, Cl hat 17. Wie viele haben die Ionen?' }, 'c3');
+mc('c4', { q: 'Natrium und Chlor reagieren unter hellem Aufleuchten und starker Wärmeentwicklung. Welche Aussage erklärt das richtig?', opts: [
+  { t: 'Die Reaktion ist exotherm, weil beim Aufbau des Ionengitters mehr Energie frei wird, als die Elektronenübertragung kostet.', ok: true, fb: 'Richtig: Die frei werdende Gitterenergie überwiegt. Die Differenz wird als Wärme und Licht abgegeben.' },
+  { t: 'Die Reaktion ist endotherm, weil beim Aufbau des Ionengitters mehr Energie frei wird, als die Elektronenübertragung kostet.', fb: 'Wird insgesamt Energie an die Umgebung abgegeben, nennt man die Reaktion exotherm.' },
+  { t: 'Die Reaktion ist exotherm, weil beim Aufbau des Ionengitters weniger Energie frei wird, als die Elektronenübertragung kostet.', fb: 'Dann müsste insgesamt Energie zugeführt werden. Die Reaktion gäbe keine Wärme ab.' }] }, 'c4');
+mc('c5', { q: 'Transfer: Magnesium reagiert mit Chlor zu Magnesiumchlorid. Welche Teilgleichungen beschreiben die Reaktion richtig?', opts: [
+  { t: 'Oxidation: Mg → Mg²⁺ + 2 e⁻ und Reduktion: Cl₂ + 2 e⁻ → 2 Cl⁻', ok: true, fb: 'Richtig: Magnesium gibt zwei Elektronen ab, ein Chlor-Molekül nimmt zwei auf. Die Gesamtgleichung lautet Mg + Cl₂ → MgCl₂.' },
+  { t: 'Oxidation: Mg → Mg⁺ + e⁻ und Reduktion: Cl₂ + e⁻ → 2 Cl⁻', fb: 'Magnesium steht in der II. Hauptgruppe und gibt zwei Elektronen ab. Außerdem stimmt die Ladungsbilanz bei Chlor nicht.' },
+  { t: 'Oxidation: Cl₂ → 2 Cl⁺ + 2 e⁻ und Reduktion: Mg²⁺ + 2 e⁻ → Mg', fb: 'Hier sind die Rollen vertauscht. Das Metall bildet das Kation, Chlor bildet das Anion.' }],
+  tip: 'Metallatome bilden Kationen, Nichtmetallatome bilden Anionen. Die Hauptgruppe sagt dir die Ladung.' }, 'c5');
+buildHE('he3', 'Hefteintrag 3 · Salzbildung: Natriumchlorid', [
+  { h2: '3 Salzbildung: Natriumchlorid' },
+  { p: 'Natrium reagiert mit Chlor zu Natriumchlorid: 2 Na (l) + Cl₂ (g) → [[2 NaCl (s)*;NaCl₂ (s);Na₂Cl (s)]]. Die Reaktion ist [[exotherm*;endotherm]].' },
+  { p: 'Oxidation: Na → [[Na⁺ + e⁻*;Na⁻ + e⁻;Na⁺ − e⁻]]. Natrium ist der [[Elektronendonator*;Elektronenakzeptor]].' },
+  { p: 'Reduktion: Cl₂ + 2 e⁻ → [[2 Cl⁻*;2 Cl⁺;Cl₂²⁻]]. Chlor ist der [[Elektronenakzeptor*;Elektronendonator]].' },
+  { p: 'Merke: Bei der Salzbildung entstehen Ionen neu aus Atomen. Metallatome bilden [[Kationen*;Anionen]] (positiv), Nichtmetallatome bilden [[Anionen*;Kationen]] (negativ). Es handelt sich um eine [[freiwillige*;erzwungene]] Redoxreaktion.' }
+], 'he3');
+
+/* ---------- Abschluss ---------- */
+(function(){
+  var AREAS = [['a', 'Synthese und Elektrolyse von Zinkiodid mit Teilgleichungen erklären', 'Gehe zu A zurück und lies dein Hefteintrag 1 noch einmal. Frage dich: Wer gibt Elektronen ab, wer nimmt sie auf?'],
+    ['b', 'Die Herstellung von Aluminium und ihre Umweltaspekte darstellen', 'Gehe zu B zurück und sieh dir die Skizze an. Ordne Kathode, Anode und die beiden Teilgleichungen zu.'],
+    ['c', 'Die Bildung von Natriumchlorid als Redoxreaktion erklären', 'Gehe zu C zurück, sieh dir die Simulation noch einmal an und frage eine Mitschülerin oder einen Mitschüler.']];
+  var h = '';
+  AREAS.forEach(function(a){ h += '<div class="task"><div class="q">' + a[1] + '</div><div class="ampel" data-k="' + a[0] + '"><button class="g">🟢 sicher</button><button class="y">🟡 teilweise</button><button class="r">🔴 unsicher</button></div><div class="hint fbA"></div></div>'; });
+  $('ampel').innerHTML = h;
+  $$('.ampel').forEach(function(box, i){ $$('button', box).forEach(function(b){ b.addEventListener('click', function(){
+    $$('button', box).forEach(function(x){ x.classList.remove('sel'); }); b.classList.add('sel'); S.ampel[box.dataset.k] = b.className.split(' ')[0];
+    box.parentNode.querySelector('.fbA').textContent = b.classList.contains('r') ? '→ ' + AREAS[i][2] : (b.classList.contains('y') ? '→ Tipp: ' + AREAS[i][2] : '✓ Sehr gut.'); }); }); });
+  $('copyAll').addEventListener('click', function(){ var ids = ['he1', 'he2', 'he3'].filter(function(i){ return S.ok[HE[i].key]; }); if (!ids.length) { $('copyAllMsg').textContent = 'Noch keine fertigen Hefteinträge vorhanden.'; return; } copyHE(ids, $('copyAllMsg')); });
+  var CARDS = [['Elektrolyse', 'Zerlegung einer Verbindung durch elektrischen Strom. Es ist eine erzwungene Redoxreaktion.'], ['Kathode', 'Minuspol. Dort nehmen Teilchen Elektronen auf (Reduktion).'], ['Anode', 'Pluspol. Dort geben Teilchen Elektronen ab (Oxidation).'],
+    ['Oxidation', 'Abgabe von Elektronen.'], ['Reduktion', 'Aufnahme von Elektronen.'], ['Elektronenakzeptor', 'Teilchen, das Elektronen aufnimmt. Es wird reduziert.'], ['Elektronendonator', 'Teilchen, das Elektronen abgibt. Es wird oxidiert.'],
+    ['Redoxreaktion', 'Reaktion mit Elektronenübergang. Oxidation und Reduktion laufen gleichzeitig ab.'], ['Donator-Akzeptor-Reaktion', 'Reaktion, bei der Elektronen vom Donator zum Akzeptor übergehen. Anderer Name für die Redoxreaktion.']];
+  $('cards').innerHTML = CARDS.map(function(c){ return '<details class="tip"><summary>' + c[0] + '</summary>' + c[1] + '</details>'; }).join('');
+})();
+
+/* ---------- Speichern im Browser (localStorage) ---------- */
+var KEY = 'chemie9-ds3-elektrolyse-salzbildung', VER = 1, canStore = true, restoring = false, wiped = false, saveT = null;
+function store(op, val) {
+  try { if (op === 'get') return localStorage.getItem(KEY); if (op === 'set') localStorage.setItem(KEY, val); if (op === 'del') localStorage.removeItem(KEY); }
+  catch (e) { canStore = false; }
+  return null;
+}
+function snapshot() {
+  var tas = $$('textarea'), sels = $$('select'), cbs = $$('input[type=checkbox]');
+  return { v: VER, step: S.step, max: S.max, n: [tas.length, sels.length, cbs.length],
+    ta: tas.map(function(x){ return x.value; }), sel: sels.map(function(x){ return x.value; }), cb: cbs.map(function(x){ return x.checked; }),
+    mc: REG.filter(function(r){ return r.el.querySelector('input:disabled'); }).map(function(r){ return r.el.id; }),
+    rec: !!S.ok.tRec, ampel: S.ampel };
+}
+function save() {
+  if (T || restoring || wiped) return;
+  clearTimeout(saveT); saveT = setTimeout(function(){ if (!T && !wiped) store('set', JSON.stringify(snapshot())); }, 250);
+}
+function restore() {
+  var raw = store('get'); if (!raw) return;
+  var d; try { d = JSON.parse(raw); } catch (e) { store('del'); return; }
+  var tas = $$('textarea'), sels = $$('select'), cbs = $$('input[type=checkbox]');
+  if (!d || d.v !== VER || !d.n || d.n[0] !== tas.length || d.n[1] !== sels.length || d.n[2] !== cbs.length) { store('del'); return; }
+  restoring = true;
+  tas.forEach(function(x, i){ if (d.ta[i]) { x.value = d.ta[i]; x.dispatchEvent(new Event('input', { bubbles: true })); } });
+  sels.forEach(function(x, i){ if (d.sel[i]) { x.value = d.sel[i]; x.dispatchEvent(new Event('change', { bubbles: true })); } });
+  cbs.forEach(function(x, i){ if (d.cb[i] && !x.checked) { x.checked = true; x.dispatchEvent(new Event('change', { bubbles: true })); } });
+  REG.forEach(function(r){ if (d.mc.indexOf(r.el.id) < 0) return; r.cfg.opts.forEach(function(o, i){ if (o.ok) { var inp = r.el.querySelector('input[value="' + i + '"]'); inp.checked = true; inp.dispatchEvent(new Event('change', { bubbles: true })); } }); });
+  if (d.rec) { $('recIn').value = 5; $('recBtn').click(); }
+  Object.keys(d.ampel || {}).forEach(function(k){ var b = $('ampel').querySelector('.ampel[data-k="' + k + '"] button.' + d.ampel[k]); if (b) b.click(); });
+  restoring = false;
+  S.max = Math.max(S.max, d.max); go(Math.min(d.step, S.max));
+}
+['input', 'change', 'click'].forEach(function(ev){ document.addEventListener(ev, save, true); });
+$('resetBtn').addEventListener('click', function(){
+  if (!confirm('Alle deine Eingaben und Antworten auf dieser Seite werden gelöscht. Neu beginnen?')) return;
+  wiped = true; store('del'); location.reload();
+});
+
+/* ---------- Lehrermodus (versteckt): ?lehrer=1 an der Adresse oder 5 schnelle Klicks auf den Seitentitel ---------- */
+function solveStep(sec) {
+  REG.forEach(function(r){ if (!sec.contains(r.el)) return; r.cfg.opts.forEach(function(o, i){ if (o.ok) { var inp = r.el.querySelector('input[value="' + i + '"]'); if (inp && !inp.disabled) { inp.checked = true; inp.dispatchEvent(new Event('change', { bubbles: true })); } } }); });
+  $$('select', sec).forEach(function(s){ s.value = s.dataset.r; s.dispatchEvent(new Event('change', { bubbles: true })); });
+  $$('textarea.own', sec).forEach(function(t){ if (!t.value) { t.value = 'Testtext für den Lehrermodus, ausreichend lang für alle Prüfungen.'; t.dispatchEvent(new Event('input', { bubbles: true })); } });
+  $$('input[type=checkbox]', sec).filter(function(c){ return c.id !== 'planB'; }).forEach(function(c){ if (!c.checked) { c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); } });
+  if (sec.contains($('recIn')) && !$('recIn').disabled) { $('recIn').value = 5; $('recBtn').click(); }
+}
+var showSol = false;
+function markSol() {
+  $$('.tsol').forEach(function(x){ x.remove(); }); $$('.opt.sol').forEach(function(x){ x.classList.remove('sol'); });
+  if (!showSol) return;
+  REG.forEach(function(r){ r.cfg.opts.forEach(function(o, i){ if (o.ok) { var inp = r.el.querySelector('input[value="' + i + '"]'); if (inp) inp.closest('.opt').classList.add('sol'); } }); });
+  $$('.he select').forEach(function(s){ var sp = document.createElement('span'); sp.className = 'tsol'; sp.textContent = ' [' + s.dataset.r + ']'; sp.style.cssText = 'color:#7c2d12;font-size:.8rem'; s.after(sp); });
+}
+function curSec() { return $$('.step').filter(function(s){ return s.classList.contains('cur'); })[0]; }
+function setTeacher(on) {
+  T = on; $('tbar').classList.toggle('on', on); document.body.style.paddingBottom = on ? '56px' : '';
+  if (!on) { showSol = false; markSol(); }
+  refresh();
+}
+$$('#tbar [data-j]').forEach(function(b){ b.addEventListener('click', function(){ go(+b.dataset.j); if (showSol) markSol(); }); });
+$('solveBtn').addEventListener('click', function(){ solveStep(curSec()); });
+$('allBtn').addEventListener('click', function(){ for (var i = 0; i <= 3; i++) { go(i); solveStep(curSec()); } go(4); });
+$('solBtn').addEventListener('click', function(){ showSol = !showSol; markSol(); this.textContent = showSol ? 'Lösungen verbergen' : 'Lösungen zeigen'; });
+$('freshBtn').addEventListener('click', function(){ wiped = true; store('del'); location.href = location.pathname + '?lehrer=1'; });
+$('exitBtn').addEventListener('click', function(){ wiped = true; store('del'); location.href = location.pathname; });
+(function(){
+  var n = 0, t0 = 0;
+  document.querySelector('header h1').addEventListener('click', function(){ var now = Date.now(); if (now - t0 > 3000) n = 0; t0 = now; n++; if (n >= 5) { n = 0; setTeacher(!T); } });
+})();
+
+window.addEventListener('beforeunload', function(e){ if (!T && !canStore && S.max > 0) { e.preventDefault(); e.returnValue = ''; } });
+go(0);
+if (T) setTeacher(true); else restore();
+window.__S = S; window.__go = go;
+})();
+</script>
+</body>
+</html>
